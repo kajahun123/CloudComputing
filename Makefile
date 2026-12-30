@@ -1,4 +1,9 @@
-.PHONY: cluster check
+export PATH := $(HOME)/.local/share/falco-lab/bin:$(PATH)
+
+.PHONY: tools cluster check
+
+tools:
+	bash infra/install-tools.sh
 
 cluster:
 	bash infra/create-cluster.sh

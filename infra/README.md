@@ -13,8 +13,6 @@ sudo apt install -y make curl ca-certificates tar coreutils
 docker ps
 ```
 
-If `docker ps` shows an error, fix the Docker connection before continuing.
-
 ## 2. Install the tools
 
 Open the project folder containing the `Makefile`. Run this once to install
@@ -40,7 +38,7 @@ It does not install Falco.
 make check
 ```
 
-Both nodes should show `Ready`. An empty Helm release list is normal.
+Both nodes should show `Ready`.
 
 ## 5. Remove the lab (optional)
 

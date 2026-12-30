@@ -105,6 +105,24 @@ flowchart LR
 | Bash / Makefile | Automation of setup, demo and teardown |
 | GitHub | Version control, documentation, issue tracking for milestones |
 
+### M2 – Falco Deployment and Configuration
+
+Falco is deployed as a Kubernetes DaemonSet using the
+official Helm chart and the modern eBPF driver.
+
+The deployment includes structured JSON logging,
+Falcosidekick integration and a web-based dashboard
+for centralized security monitoring.
+
+Deployment configuration and validation procedures
+are maintained in the following files.
+
+- [Helm Configuration](helm/falco-values.yaml)
+- [Deployment and Validation Guide](docs/falco.md)
+
+The initial validation uses scenario S2 to verify
+default rule functionality before introducing
+custom detection rules in M3.
 ## 6. Demo Scenarios (Attack Simulations)
 
 Each scenario is triggered by a script in `demo/` and must produce a visible Falco alert.
@@ -147,7 +165,7 @@ Each scenario is triggered by a script in `demo/` and must produce a visible Fal
 | --- | --- | --- | --- |
 | M0 - Proposal | Define scope, architecture, plan and responsibilities | `PROPOSAL.md` on GitHub | 2.12.2026 |
 | M1 - Lab environment | kind cluster, Helm setup, automation scripts | `infra/` scripts, cluster reproducible via `make cluster` | [DD.MM.2026] |
-| M2 - Falco deployment | Falco + Falcosidekick + UI running, default rules active, first alert verified | `helm/values.yaml`, screenshot of first alert | [DD.MM.2027] |
+| M2 - Falco deployment | Falco + Falcosidekick + UI running, default rules active, first alert verified | `helm/falco-values.yaml`, screenshot of first alert | [DD.MM.2027] |
 | M3 - Custom rules & attack simulations | Custom rules for S1-S5, demo scripts, false-positive testing | `rules/custom-rules.yaml`, `demo/*.sh`, test results | [DD.MM.2027] |
 | M4 - Documentation & demo preparation | README, architecture diagram, demo walkthrough, rehearsal | `README.md`, slides, recorded backup demo | [DD.MM.2027] |
 | M5 - Final presentation | Live demo and presentation | Final presentation | [DD.MM.2027] |

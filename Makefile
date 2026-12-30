@@ -20,3 +20,41 @@ helm-repo:
 
 clean:
 	kind delete cluster --name falco-lab
+# ==========================================
+# M2 - Falco Deployment and Configuration
+# ==========================================
+
+.PHONY: falco falco-check falco-ui falco-remove
+
+FALCO_CHART_VERSION ?= 9.2.2
+LAB_KUBECTL := kubectl --context kind-falco-lab -n falco
+
+# Install Falco and Falcosidekick
+falco: helm-repo
+	kubectl --context kind-falco-lab wait node --all --for=condition=Ready --timeout=120s
+	helm upgrade --install falco falcosecurity/falco --version $(FALCO_CHART_VERSION) \
+		--kube-context kind-falco-lab \
+		--namespace falco \
+		--create-namespace \
+		-f helm/falco-values.yaml \
+		--wait --timeout 10m
+	$(MAKE) falco-check
+
+# Verify Falco deployment
+falco-check:
+	$(LAB_KUBECTL) rollout status daemonset/falco --timeout=180s
+	$(LAB_KUBECTL) get pods -o wide
+	$(LAB_KUBECTL) get svc falco-falcosidekick falco-falcosidekick-ui
+	@nodes=$$($(LAB_KUBECTL) get nodes -o name) && \
+	ready=$$($(LAB_KUBECTL) get ds falco -o jsonpath='{.status.numberReady}') && \
+	count=$$(printf '%s\n' "$$nodes" | wc -l) && \
+	echo "Falco ready on $$ready of $$count nodes" && \
+	test "$$ready" -eq "$$count"
+
+# Access Falcosidekick dashboard
+falco-ui:
+	$(LAB_KUBECTL) port-forward --address 127.0.0.1 svc/falco-falcosidekick-ui 2802:2802
+
+# Remove Falco deployment
+falco-remove:
+	helm uninstall falco --kube-context kind-falco-lab -n falco

@@ -1,0 +1,32 @@
+# Falco Deployment and Configuration
+# Cloud Computing - JKU Linz
+# Milestone M2
+
+# Deploy Falco on every eligible Kubernetes node
+controller:
+  kind: daemonset
+
+# Runtime monitoring using modern eBPF
+driver:
+  enabled: true
+  kind: modern_ebpf
+
+# Allow deployment on the control-plane node
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+
+# Falco event configuration
+falco:
+  json_output: true
+
+  stdout_output:
+    enabled: true
+
+# Enable alert forwarding and visualization
+falcosidekick:
+  enabled: true
+
+  webui:
+    enabled: true

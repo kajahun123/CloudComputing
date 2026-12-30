@@ -40,8 +40,21 @@ make check
 
 Both nodes should show `Ready`.
 
-## 5. Remove the lab (optional)
+## 5. Deploy Falco (M2)
 
+After verifying that both Kubernetes nodes are ready,
+deploy Falco and Falcosidekick.
+
+```bash
+make falco
+make falco-check
+make falco-ui
+```
+
+Follow the [Falco Deployment Guide](../docs/falco.md)
+for configuration details and runtime detection testing.
+
+## 6. Remove the lab (optional)
 This deletes the local cluster and its workloads.
 
 ```bash

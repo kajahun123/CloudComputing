@@ -37,6 +37,7 @@ falco: helm-repo
 		--namespace falco \
 		--create-namespace \
 		-f helm/falco-values.yaml \
+		--set-file 'customRules.custom-rules\.yaml=rules/custom-rules.yaml' \
 		--wait --timeout 10m
 	$(MAKE) falco-check
 

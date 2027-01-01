@@ -1,0 +1,39 @@
+# M3 lab rules. The default rules define spawned_process and container.
+- macro: lab_container_exec
+  condition: spawned_process and container and evt.rawres = 0
+
+- rule: Suspicious Sleep Infinity in Container
+  desc: Detect an indefinite sleep, including when it is the container's entrypoint.
+  condition: >
+    lab_container_exec and proc.name = sleep
+    and proc.args in ("infinity", "-- infinity")
+  output: >
+    Suspicious sleep infinity started in container
+    (user=%user.name cmd=%proc.cmdline container=%container.name
+    image=%container.image.repository ns=%k8s.ns.name pod=%k8s.pod.name)
+  priority: WARNING
+  tags: [container, persistence, custom, s1]
+
+- rule: Package Management in Running Container
+  desc: Detect an install command launched inside an existing container by apt-get or apk.
+  condition: >
+    lab_container_exec and proc.vpid != 1
+    and ((proc.name = apt-get and proc.args regex "(-[^ ]+ )*install( .*)?")
+      or (proc.name = apk and proc.args regex "(-[^ ]+ )*add( .*)?"))
+  output: >
+    Package installation command started in container
+    (user=%user.name cmd=%proc.cmdline container=%container.name
+    image=%container.image.repository ns=%k8s.ns.name pod=%k8s.pod.name)
+  priority: WARNING
+  tags: [container, drift, custom, s4]
+
+- rule: Netcat Executed in Container
+  desc: Detect Netcat execution regardless of whether a network connection succeeds.
+  condition: >
+    lab_container_exec and proc.name in (nc, ncat, netcat, nc.openbsd, nc.traditional)
+  output: >
+    Netcat started in container
+    (user=%user.name cmd=%proc.cmdline container=%container.name
+    image=%container.image.repository ns=%k8s.ns.name pod=%k8s.pod.name)
+  priority: WARNING
+  tags: [container, network, custom, s5]

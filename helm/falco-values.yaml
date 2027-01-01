@@ -20,6 +20,8 @@ tolerations:
 # Falco event configuration
 falco:
   json_output: true
+  # Keep custom alerts when a default rule also matches, e.g. a newly installed ncat.
+  rule_matching: all
 
   stdout_output:
     enabled: true
